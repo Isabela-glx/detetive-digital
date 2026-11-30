@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detetive Digital</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Detetive Digital</h1>
+        <p>Suas pistas, em um só lugar.</p>
+    </header>
+
+    <main>
+        <section id="inicio" class="tela">
+        <div class="painel">
+        <h2>Bem-vindo!</h2>
+        <p>Organize sua partida e descubra as pistas.</p>
+
+        <label for="nomeJogador">Seu nome</label>
+        <input
+            type="text"
+            id="nomeJogador"
+            placeholder="Digite seu nome"
+            maxlength="20"
+        >
+
+        <button id="criarPartida" class="botao-principal">
+            Criar partida
+        </button>
+
+        <hr>
+
+        <h3>Entrar em uma sala</h3>
+
+        <input
+            type="text"
+            id="codigoEntrada"
+            placeholder="Digite o código da sala"
+            maxlength="6"
+        >
+
+        <button id="entrarSala" class="botao-principal">
+            Entrar na sala
+        </button>
+    </div>
+</section>
+
+
+        <section id="configuracao" class="tela escondido">
+            <div class="painel">
+                <h2>Nova partida</h2>
+
+                <label for="quantidadeJogadores">
+                    Quantidade de jogadores
+                </label>
+
+                <select id="quantidadeJogadores">
+                    <option value="2">2 jogadores</option>
+                    <option value="3">3 jogadores</option>
+                    <option value="4">4 jogadores</option>
+                    <option value="5">5 jogadores</option>
+                    <option value="6">6 jogadores</option>
+                </select>
+
+                <button id="confirmarConfiguracao" class="botao-principal">
+                    Continuar
+                </button>
+
+                <button class="botao-voltar" data-voltar="inicio">
+                    Voltar
+                </button>
+            </div>
+        </section>
+
+        
+        <section id="sala" class="tela escondido">
+            <div class="painel">
+                <h2>Sala de espera</h2>
+
+                <p>Código da sala:</p>
+                <h2 id="codigoSala">------</h2>
+
+                <p id="contadorJogadores"></p>
+
+                <div id="listaJogadores"></div>
+
+                <button id="iniciarPartida" class="botao-principal">
+                    Iniciar partida
+                </button>
+
+                <button class="botao-voltar" data-voltar="inicio">
+                    Voltar
+                </button>
+            </div>
+        </section>
+
+
+        <section id="jogo" class="tela escondido">
+            <div class="painel">
+                <h2>Minha partida</h2>
+
+                <div class="abas">
+                    <button id="abaCartas" class="aba ativa">
+                        Minhas cartas
+                    </button>
+                    <button id="abaNotas" class="aba">
+                        Bloco de notas
+                    </button>
+                </div>
+
+                <div id="conteudoCartas">
+                    <div id="minhasCartas" class="cartas"></div>
+
+                    <button id="consultarReservadas" class="botao-principal">
+                        Finalizar partida
+                    </button>
+
+                    <p class="aviso">
+                        A consulta das cartas reservadas é individual e só
+                        pode ser feita uma vez.
+                    </p>
+                </div>
+
+                <div id="conteudoNotas" class="escondido">
+                     <h3>Bloco de anotações</h3>
+                   
+                     <div class="tabela-container">
+                        <table id="tabelaNotas">
+                            <thead id="cabecalhoNotas"></thead>
+                            <tbody id="corpoNotas"></tbody>
+                        </table>
+                     </div>
+
+                     <p class="aviso">
+                        Clique nas células para alternar entre X, ✔ e ?.
+                    </p>
+                </div>
+
+                <div id="reservadas" class="escondido">
+                    <h3>Cartas do palpite final</h3>
+
+                    <div id="cartasReservadas" class="cartas"></div>
+
+                    <button id="ocultarReservadas" class="botao-voltar">
+                        Ocultar cartas
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

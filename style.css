@@ -1,0 +1,296 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f0f7;
+    color: #30283b;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+    background: #49345f;
+    color: white;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #ded4e9;
+}
+
+main {
+    width: 90%;
+    max-width: 650px;
+    margin: 35px auto;
+}
+
+.tela {
+    width: 100%;
+}
+
+.escondido {
+    display: none !important;
+}
+
+.painel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+.painel h2 {
+    margin-bottom: 15px;
+    color: #49345f;
+}
+
+.painel p {
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    margin: 20px 0 8px;
+    font-weight: bold;
+}
+
+select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d7cedf;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    background: white;
+}
+
+textarea {
+    min-height: 250px;
+    resize: vertical;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-size: 15px;
+}
+
+.botao-principal {
+    width: 100%;
+    background: #63467e;
+    color: white;
+    margin-top: 18px;
+}
+
+.botao-principal:hover {
+    background: #49345f;
+}
+
+.botao-voltar {
+    width: 100%;
+    background: #eee9f3;
+    color: #49345f;
+    margin-top: 10px;
+}
+
+#listaJogadores {
+    display: grid;
+    gap: 10px;
+}
+
+.jogador {
+    padding: 13px;
+    border-radius: 8px;
+    background: #f3f0f7;
+}
+
+.abas {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.aba {
+    flex: 1;
+    background: #eee9f3;
+    color: #49345f;
+}
+
+.aba.ativa {
+    background: #63467e;
+    color: white;
+}
+
+.cartas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.carta {
+    min-width: 0;
+    background: #f8f6fa;
+    border: 1px solid #ded5e8;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+
+.carta img {
+    width: 100%;
+    height: 145px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.carta strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.aviso {
+    color: #766b80;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+    main {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    .painel {
+        padding: 20px;
+    }
+
+    .carta img {
+        height: 125px;
+    }
+}
+
+/* BLOCO DE ANOTAÇÕES */
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+#tabelaNotas {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 650px;
+    font-size: 13px;
+}
+
+#tabelaNotas th,
+#tabelaNotas td {
+    border: 1px solid #ded5e8;
+    padding: 9px 6px;
+    text-align: center;
+}
+
+#tabelaNotas th {
+    background: #49345f;
+    color: white;
+}
+
+#tabelaNotas th:first-child,
+#tabelaNotas td:first-child {
+    text-align: left;
+    font-weight: bold;
+    min-width: 125px;
+}
+
+#tabelaNotas td {
+    background: #faf9fc;
+}
+
+#tabelaNotas input {
+    width: 90px;
+    min-width: 65px;
+    padding: 7px 4px;
+    border: 1px solid #ded5e8;
+    border-radius: 5px;
+    text-align: center;
+    margin: 0;
+}
+
+.marcacao {
+    width: 100%;
+    min-width: 42px;
+    min-height: 38px;
+    background: transparent;
+    color: #49345f;
+    font-weight: bold;
+    font-size: 17px;
+    padding: 5px;
+}
+
+.marcacao:hover {
+    background: #eee9f3;
+}
+
+.marcacao.correto {
+    color: #23834c;
+}
+
+.marcacao.interrogacao {
+    color: #b17b20;
+}
+
+/* OCULTAR CARTAS INDIVIDUALMENTE */
+
+.carta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.carta img.oculta {
+    display: none;
+}
+
+.carta .nome-carta.oculto {
+    display: none;
+}
+
+.botao-ocultar-carta {
+    width: 100%;
+    padding: 8px;
+    font-size: 12px;
+    background: #eee9f3;
+    color: #49345f;
+}
+
+.botao-ocultar-carta:hover {
+    background: #ded5e8;
+}
+
+@media (max-width: 480px) {
+    #tabelaNotas {
+        font-size: 12px;
+    }
+
+    .tabela-container {
+        margin-left: -5px;
+        width: calc(100% + 10px);
+    }
+}
