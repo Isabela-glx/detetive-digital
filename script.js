@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // CONFIGURAÇÃO DO SUPABASE
@@ -89,6 +88,62 @@ if (data.error) {
 }
 
 
+function renderizarListaJogadores(listaJogadores) {
+    const lista = document.getElementById("listaJogadores");
+    const contador = document.getElementById("contadorJogadores");
+
+    lista.innerHTML = "";
+
+    listaJogadores.forEach(jogador => {
+        const nome = jogador.name || jogador.nome || jogador.player_name || "Jogador";
+
+        const item = document.createElement("li");
+        item.textContent = nome;
+
+        if (jogador.is_host || jogador.isHost || jogador.host) {
+            item.textContent += " - Anfitrião";
+        }
+
+        lista.appendChild(item);
+    });
+
+    contador.textContent =
+        `${listaJogadores.length} de ${quantidadeJogadores} jogadores`;
+}
+
+
+async function atualizarListaJogadores() {
+    if (!salaAtual || !salaAtual.id) return;
+
+    try {
+        const resultado = await chamarFuncaoSala({
+            action: "listar",
+            roomId: salaAtual.id
+        });
+
+        renderizarListaJogadores(resultado.players || []);
+
+    } catch (erro) {
+        console.error("Erro ao atualizar jogadores:", erro);
+    }
+}
+
+
+function iniciarAtualizacaoJogadores() {
+    if (atualizarJogadoresTimer) {
+        clearInterval(atualizarJogadoresTimer);
+    }
+
+    atualizarListaJogadores();
+
+    atualizarJogadoresTimer = setInterval(() => {
+        atualizarListaJogadores();
+    }, 3000);
+}
+
+
+
+
 // ==============================
 // CONTROLE DAS TELAS
 // ==============================
@@ -146,6 +201,9 @@ let minhasCartas = [];
 let cartasReservadas = [];
 let consultaRealizada = false;
 let salaAtual = null;
+let nomeJogadorAtual = "";
+let souAnfitriao = false;
+let atualizarJogadoresTimer = null;
 
 
 // ==============================
@@ -497,6 +555,10 @@ document.getElementById("confirmarConfiguracao").onclick = async () => {
         });
 
         salaAtual = resultado.room;
+        nomeJogadorAtual = nome;
+        souAnfitriao = true;
+
+        iniciarAtualizacaoJogadores();
 
         document.getElementById("codigoSala").textContent =
             resultado.code;
@@ -549,6 +611,51 @@ document.getElementById("iniciarPartida").onclick = () => {
     mostrarTela("jogo");
 
 };
+
+
+document.getElementById("entrarSala").onclick = async () => {
+    const nome = document.getElementById("nomeJogador").value.trim();
+    const codigo = document.getElementById("codigoEntrada").value.trim().toUpperCase();
+
+    if (!nome) {
+        alert("Digite seu nome!");
+        return;
+    }
+
+    if (!codigo) {
+        alert("Digite o código da sala!");
+        return;
+    }
+
+    try {
+        const resultado = await chamarFuncaoSala({
+            action: "entrar",
+            name: nome,
+            code: codigo
+        });
+
+        salaAtual = resultado.room;
+        nomeJogadorAtual = nome;
+        souAnfitriao = false;
+
+        quantidadeJogadores =
+            salaAtual.max_players || quantidadeJogadores;
+
+        document.getElementById("codigoSala").textContent =
+            resultado.code || salaAtual.code || codigo;
+
+        renderizarListaJogadores(resultado.players || []);
+
+        iniciarAtualizacaoJogadores();
+
+        mostrarTela("sala");
+
+    } catch (erro) {
+        console.error("Erro ao entrar na sala:", erro);
+        alert(erro.message || "Não foi possível entrar na sala.");
+    }
+};
+
 
 
 // ==============================
