@@ -116,6 +116,7 @@ function renderizarListaJogadores(listaJogadores) {
 }
 
 
+
 async function atualizarListaJogadores() {
     if (!salaAtual || !salaAtual.id) return;
 
@@ -125,25 +126,57 @@ async function atualizarListaJogadores() {
             roomId: salaAtual.id
         });
 
+        if (!resultado || !resultado.success) return;
+
+        if (resultado.status === "finished") {
+
+    if (atualizarJogadoresTimer) {
+        clearInterval(atualizarJogadoresTimer);
+        atualizarJogadoresTimer = null;
+    }
+
+    salaAtual = null;
+    jogadores = [];
+    minhasCartas = [];
+    cartasReservadas = [];
+    consultaRealizada = false;
+
+    mostrarTela("inicio");
+
+    alert("O anfitrião encerrou a partida.");
+
+    return;
+}
+
         renderizarListaJogadores(resultado.players || []);
+
+        if (
+            resultado.status === "in_progress" &&
+            !document.getElementById("sala").classList.contains("escondido")
+        ) {
+            const cartasResultado = await chamarFuncaoSala({
+                action: "minhas_cartas",
+                roomId: salaAtual.id
+            });
+
+            if (!cartasResultado || !cartasResultado.success) return;
+
+            minhasCartas = cartasResultado.cards.map(carta => ({
+                nome: carta.name,
+                categoria: carta.category,
+                imagem: carta.image
+            }));
+
+            criarBlocoNotas();
+            exibirMinhasCartas();
+            mostrarTela("jogo");
+        }
 
     } catch (erro) {
         console.error("Erro ao atualizar jogadores:", erro);
     }
 }
 
-
-function iniciarAtualizacaoJogadores() {
-    if (atualizarJogadoresTimer) {
-        clearInterval(atualizarJogadoresTimer);
-    }
-
-    atualizarListaJogadores();
-
-    atualizarJogadoresTimer = setInterval(() => {
-        atualizarListaJogadores();
-    }, 3000);
-}
 
 
 
@@ -196,6 +229,8 @@ async function recuperarSalaAoAbrir() {
             exibirMinhasCartas();
 
             mostrarTela("jogo");
+
+            iniciarAtualizacaoJogadores();
 
             console.log("Partida e cartas recuperadas com sucesso!");
             return;
@@ -696,6 +731,44 @@ document.getElementById("iniciarPartida").onclick = async () => {
 
 };
 
+document.getElementById("encerrarPartida").onclick = async () => {
+
+    if (!souAnfitriao) {
+        alert("Somente o anfitrião pode encerrar a partida.");
+        return;
+    }
+
+    const confirmar = confirm(
+        "Tem certeza? A partida será encerrada para todos os jogadores."
+    );
+
+    if (!confirmar) return;
+
+    const resultado = await chamarFuncaoSala({
+        action: "encerrar",
+        roomId: salaAtual.id
+    });
+
+    if (!resultado || !resultado.success) {
+        alert(resultado?.error || "Não foi possível encerrar a partida.");
+        return;
+    }
+
+    if (atualizarJogadoresTimer) {
+        clearInterval(atualizarJogadoresTimer);
+        atualizarJogadoresTimer = null;
+    }
+
+    salaAtual = null;
+    jogadores = [];
+    minhasCartas = [];
+    cartasReservadas = [];
+    consultaRealizada = false;
+
+    mostrarTela("inicio");
+
+    alert("Partida encerrada para todos!");
+};
 
 document.getElementById("entrarSala").onclick = async () => {
     const nome = document.getElementById("nomeJogador").value.trim();
@@ -720,7 +793,9 @@ document.getElementById("entrarSala").onclick = async () => {
 
         salaAtual = resultado.room;
         nomeJogadorAtual = nome;
-        souAnfitriao = false;
+        const usuario = await jogadorConectado;
+
+        souAnfitriao = salaAtual.host_id === usuario.id;
 
         quantidadeJogadores =
             salaAtual.max_players || quantidadeJogadores;
