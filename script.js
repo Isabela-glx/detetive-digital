@@ -115,7 +115,18 @@ function renderizarListaJogadores(listaJogadores) {
         `${listaJogadores.length} de ${quantidadeJogadores} jogadores`;
 }
 
+function iniciarAtualizacaoJogadores() {
+    if (atualizarJogadoresTimer) {
+        clearInterval(atualizarJogadoresTimer);
+    }
 
+    atualizarListaJogadores();
+
+    atualizarJogadoresTimer = setInterval(
+        atualizarListaJogadores,
+        3000
+    );
+}
 
 async function atualizarListaJogadores() {
     if (!salaAtual || !salaAtual.id) return;
