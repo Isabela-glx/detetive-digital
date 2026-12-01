@@ -146,6 +146,7 @@ function iniciarAtualizacaoJogadores() {
 }
 
 
+
 async function recuperarSalaAoAbrir() {
     try {
         const usuario = await jogadorConectado;
@@ -156,7 +157,7 @@ async function recuperarSalaAoAbrir() {
             action: "recuperar"
         });
 
-        if (!resultado.room) return;
+        if (!resultado || !resultado.room) return;
 
         salaAtual = resultado.room;
 
@@ -174,8 +175,33 @@ async function recuperarSalaAoAbrir() {
 
         renderizarListaJogadores(resultado.players || []);
 
-        iniciarAtualizacaoJogadores();
+        if (salaAtual.status === "in_progress") {
+            const cartasResultado = await chamarFuncaoSala({
+                action: "minhas_cartas",
+                roomId: salaAtual.id
+            });
 
+            if (!cartasResultado || !cartasResultado.success) {
+                alert("Não foi possível recuperar suas cartas.");
+                return;
+            }
+
+            minhasCartas = cartasResultado.cards.map(carta => ({
+                nome: carta.name,
+                categoria: carta.category,
+                imagem: carta.image
+            }));
+
+            criarBlocoNotas();
+            exibirMinhasCartas();
+
+            mostrarTela("jogo");
+
+            console.log("Partida e cartas recuperadas com sucesso!");
+            return;
+        }
+
+        iniciarAtualizacaoJogadores();
         mostrarTela("sala");
 
         console.log("Sala recuperada com sucesso!");
@@ -184,6 +210,7 @@ async function recuperarSalaAoAbrir() {
         console.error("Erro ao recuperar sala:", erro);
     }
 }
+
 
 
 
@@ -645,12 +672,26 @@ document.getElementById("confirmarConfiguracao").onclick = async () => {
 // INICIAR PARTIDA
 // ==============================
 
-document.getElementById("iniciarPartida").onclick = () => {
+document.getElementById("iniciarPartida").onclick = async () => {
 
-    distribuirCartas();
+    const resultado = await chamarFuncaoSala({
+        action: "iniciar",
+        roomId: salaAtual.id
+    });
+
+    if (!resultado || !resultado.success) {
+        alert(resultado?.error || "Não foi possível iniciar a partida.");
+        return;
+    }
+
+    minhasCartas = resultado.cards.map(carta => ({
+        nome: carta.name,
+        categoria: carta.category,
+        imagem: carta.image
+    }));
 
     criarBlocoNotas();
-
+    exibirMinhasCartas();
     mostrarTela("jogo");
 
 };
