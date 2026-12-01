@@ -944,7 +944,7 @@ document.getElementById("abaNotas").onclick = () => {
 // PALPITE FINAL
 // ==============================
 
-document.getElementById("consultarReservadas").onclick = () => {
+document.getElementById("consultarReservadas").onclick = async () => {
 
     if (consultaRealizada) return;
 
@@ -955,22 +955,44 @@ document.getElementById("consultarReservadas").onclick = () => {
 
     if (!confirmar) return;
 
-    consultaRealizada = true;
+    try {
+        const resultado = await chamarFuncaoSala({
+            action: "consultar_reservadas",
+            roomId: salaAtual.id
+        });
 
-    exibirCartas(
-        cartasReservadas,
-        document.getElementById("cartasReservadas")
-    );
+        if (!resultado.success) {
+            throw new Error(
+                resultado.error || "Não foi possível consultar as cartas."
+            );
+        }
 
-    document.getElementById("reservadas")
-        .classList.remove("escondido");
+        cartasReservadas = resultado.cards.map(carta => ({
+            nome: carta.name,
+            categoria: carta.category,
+            imagem: carta.image
+        }));
 
-    const botao = document.getElementById("consultarReservadas");
+        consultaRealizada = true;
 
-    botao.disabled = true;
-    botao.textContent = "Palpite final já realizado";
-    botao.style.opacity = "0.5";
+        exibirCartas(
+            cartasReservadas,
+            document.getElementById("cartasReservadas")
+        );
 
+        document.getElementById("reservadas")
+            .classList.remove("escondido");
+
+        const botao = document.getElementById("consultarReservadas");
+
+        botao.disabled = true;
+        botao.textContent = "Palpite final já realizado";
+        botao.style.opacity = "0.5";
+
+    } catch (erro) {
+        console.error("Erro ao consultar palpite final:", erro);
+        alert(erro.message || "Erro ao consultar as cartas.");
+    }
 };
 
 
