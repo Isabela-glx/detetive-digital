@@ -959,6 +959,8 @@ document.getElementById("consultarReservadas").onclick = async () => {
         const resultado = await chamarFuncaoSala({
             action: "consultar_reservadas",
             roomId: salaAtual.id
+
+            console.log("CARTAS DO PALPITE RECEBIDAS:", resultado);
         });
 
         if (!resultado.success) {
