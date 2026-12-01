@@ -657,6 +657,34 @@ document.getElementById("entrarSala").onclick = async () => {
 };
 
 
+document.getElementById("sairSala").onclick = async () => {
+    try {
+        const resultado = await chamarFuncaoSala({
+            action: "sair",
+            roomId: salaAtual?.id || ""
+        });
+
+        if (atualizarJogadoresTimer) {
+            clearInterval(atualizarJogadoresTimer);
+            atualizarJogadoresTimer = null;
+        }
+
+        salaAtual = null;
+        nomeJogadorAtual = "";
+        souAnfitriao = false;
+
+        mostrarTela("inicio");
+
+        alert(resultado.message || "Você saiu da sala.");
+
+    } catch (erro) {
+        console.error("Erro ao sair da sala:", erro);
+        alert(erro.message || "Não foi possível sair da sala.");
+    }
+};
+
+
+
 
 // ==============================
 // VOLTAR ENTRE TELAS
