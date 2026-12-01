@@ -46,6 +46,10 @@ const jogadorConectado = conectarJogador().catch(erro => {
     return null;
 });
 
+window.addEventListener("load", () => {
+    recuperarSalaAoAbrir();
+});
+
 
 // =====================================
 // COMUNICAÇÃO COM AS FUNÇÕES DO SUPABASE
@@ -141,6 +145,45 @@ function iniciarAtualizacaoJogadores() {
     }, 3000);
 }
 
+
+async function recuperarSalaAoAbrir() {
+    try {
+        const usuario = await jogadorConectado;
+
+        if (!usuario) return;
+
+        const resultado = await chamarFuncaoSala({
+            action: "recuperar"
+        });
+
+        if (!resultado.room) return;
+
+        salaAtual = resultado.room;
+
+        nomeJogadorAtual =
+            resultado.player?.name || "";
+
+        souAnfitriao =
+            salaAtual.host_id === usuario.id;
+
+        quantidadeJogadores =
+            salaAtual.max_players || 2;
+
+        document.getElementById("codigoSala").textContent =
+            salaAtual.code;
+
+        renderizarListaJogadores(resultado.players || []);
+
+        iniciarAtualizacaoJogadores();
+
+        mostrarTela("sala");
+
+        console.log("Sala recuperada com sucesso!");
+
+    } catch (erro) {
+        console.error("Erro ao recuperar sala:", erro);
+    }
+}
 
 
 
