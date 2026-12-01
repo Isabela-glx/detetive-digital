@@ -62,31 +62,49 @@ async function chamarFuncaoSala(dados) {
         throw new Error("Não foi possível autenticar o jogador.");
     }
 
+    const { data: sessao, error: erroSessao } =
+        await supabase.auth.getSession();
+
+    if (erroSessao) throw erroSessao;
+
+    if (!sessao.session) {
+        throw new Error("Sessão não encontrada. Atualize a página.");
+    }
+
+    if (sessao.session.user.id !== jogador.id) {
+        throw new Error("O usuário autenticado mudou. Atualize a página.");
+    }
+
     const { data, error } = await supabase.functions.invoke(
         "gerenciar-sala",
-        { body: dados }
+        {
+            body: dados,
+            headers: {
+                Authorization: `Bearer ${sessao.session.access_token}`
+            }
+        }
     );
 
     if (error) {
-    console.error("Erro retornado pelo Supabase:", error);
+        console.error("Erro retornado pelo Supabase:", error);
 
-    if (error.context) {
-        const detalhes = await error.context.clone().json()
-            .catch(() => null);
+        if (error.context) {
+            const detalhes = await error.context.clone().json()
+                .catch(() => null);
 
-        console.error("Detalhes da Edge Function:", detalhes);
+            console.error("Detalhes da Edge Function:", detalhes);
 
-        throw new Error(
-            detalhes?.error || error.message
-        );
+            throw new Error(
+                detalhes?.error || error.message
+            );
+        }
+
+        throw error;
     }
 
-    throw error;
-}
-
-if (data.error) {
-    throw new Error(data.error);
-}
+    if (data.error) {
+        throw new Error(data.error);
+    }
 
     return data;
 }
@@ -719,27 +737,40 @@ document.getElementById("confirmarConfiguracao").onclick = async () => {
 // ==============================
 
 document.getElementById("iniciarPartida").onclick = async () => {
+    console.log("BOTÃO INICIAR CLICADO");
 
-    const resultado = await chamarFuncaoSala({
-        action: "iniciar",
-        roomId: salaAtual.id
-    });
+    try {
+        if (!salaAtual?.id) {
+            throw new Error("Nenhuma sala ativa foi encontrada.");
+        }
 
-    if (!resultado || !resultado.success) {
-        alert(resultado?.error || "Não foi possível iniciar a partida.");
-        return;
+        const resultado = await chamarFuncaoSala({
+            action: "iniciar",
+            roomId: salaAtual.id
+        });
+
+        console.log("Resultado ao iniciar:", resultado);
+
+        if (!resultado || !resultado.success) {
+            throw new Error(
+                resultado?.error || "Não foi possível iniciar a partida."
+            );
+        }
+
+        minhasCartas = resultado.cards.map(carta => ({
+            nome: carta.name,
+            categoria: carta.category,
+            imagem: carta.image
+        }));
+
+        criarBlocoNotas();
+        exibirMinhasCartas();
+        mostrarTela("jogo");
+
+    } catch (erro) {
+        console.error("Erro ao iniciar partida:", erro);
+        alert(erro.message || "Erro ao iniciar a partida.");
     }
-
-    minhasCartas = resultado.cards.map(carta => ({
-        nome: carta.name,
-        categoria: carta.category,
-        imagem: carta.image
-    }));
-
-    criarBlocoNotas();
-    exibirMinhasCartas();
-    mostrarTela("jogo");
-
 };
 
 document.getElementById("encerrarPartida").onclick = async () => {
