@@ -287,6 +287,12 @@ const telas = document.querySelectorAll(".tela");
 function mostrarTela(id) {
     telas.forEach(tela => tela.classList.add("escondido"));
     document.getElementById(id).classList.remove("escondido");
+
+    const aviso = document.getElementById("avisoAnfitriao");
+
+    if (aviso) {
+        aviso.classList.toggle("escondido", id !== "jogo" || !souAnfitriao);
+    }
 }
 
 
