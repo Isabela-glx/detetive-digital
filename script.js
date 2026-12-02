@@ -290,6 +290,10 @@ function mostrarTela(id) {
 
     const aviso = document.getElementById("avisoAnfitriao");
 
+    console.log("TELA:", id);
+    console.log("SOU ANFITRIÃO:", souAnfitriao);
+    console.log("AVISO ENCONTRADO:", !!aviso);
+
     if (aviso) {
         aviso.classList.toggle("escondido", id !== "jogo" || !souAnfitriao);
     }
